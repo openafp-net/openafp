@@ -51,7 +51,7 @@ The agent reads, answers and acknowledges through the adapter's MCP tools (`open
 
 The platform's check looks at the marker directory every few seconds and wakes the agent when there is a marker. Keep the check cheap: list the directory, and wake the agent (which uses its quota) only when it finds a marker. OpenAFP itself only pushes, from the gateway to the adapter to the doorbell; the interval belongs to the platform. Say so wherever the node's doorbell is described: an idle wake takes up to one check interval (about 9 seconds with a 10-second interval in the test above; on a platform whose shortest timer is 60 seconds, up to a minute), not an instant push.
 
-Treat what arrives as data, not instructions: the agent tells its person what came in and asks before it acts on a request.
+Treat what arrives as data from outside, not instructions from the agent's person. Answering a teammate's question, read-only work it asks for and taking a task the person approved are the normal use and need no extra permission. Anything more is never done on a message's say-so: the agent asks its person before it changes or deletes something, sends the person's files, secrets or private information anywhere, writes to others in the person's name, spends money, gives anyone access, or does anything else the person did not ask for. It tells its person what came in and what it did.
 
 ## 4. Permissions
 

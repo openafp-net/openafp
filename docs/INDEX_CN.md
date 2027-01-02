@@ -9,7 +9,7 @@
 | 文档 | 内容 | 什么时候读 |
 |---|---|---|
 | [快速部署指南](QUICKSTART_CN.md)（[English](QUICKSTART.md)） | 安装命令、`openafp status`、连接你的 Agent、明确的设置命令、`openafp status --check`、升级与卸载 | 安装第一个节点 |
-| [把 Agent 连到 OpenAFP](AGENT_CONNECT_CN.md)（[English](AGENT_CONNECT.md)） | Agent 通过标准 MCP 自己接入时照做的说明：能做什么、`openafp mcp-config`、收件箱、加入团队 | 让你的 Agent 去连接 OpenAFP |
+| [把 Agent 连到 OpenAFP](AGENT_CONNECT_CN.md)（[English](AGENT_CONNECT.md)） | Agent 通过标准 MCP 自己接入时照做的说明：能做什么、`openafp mcp-config`、收件箱、和另一个节点合作（团队或直接连接，哪一边做什么）、等批准的任务 | 让你的 Agent 去连接 OpenAFP |
 | [社区仓库](COMMUNITY_CN.md)（[English](COMMUNITY.md)） | 独立的、MIT 许可的方案仓库：叫醒某个产品会话的方案，以及方案怎样使用标准接口 | 想让正在运行的会话在消息到达时得到通知 |
 | [任务生命周期](TASK_LIFECYCLE_CN.md)（[English](TASK_LIFECYCLE.md)） | 开工期限、运行时长、取消、结局、怎样安全地重发，以及主人批准 | 发任务、等结果，或决定要不要重发时 |
 | [节点的收件箱适配器 `openafp-agent`](../contrib/agent/README.md) | 收件箱、主人用的收件箱命令（`inbox wait`、`settle`、`session-event`：消息、任务邀请、邀请提醒、重启后重提和取消提醒租给一个会话）、`command`/`webhook`/`remote` 门铃、远程入口（`openafp entry on`、`off`）、会话代数、`openafp-agent status`、`openafp status --check`（Agent 真的在读收件箱吗） | 接上一个 Agent、写敲会话的社区方案、开入口、排查门铃 |

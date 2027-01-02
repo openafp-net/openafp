@@ -296,7 +296,10 @@ param(
     [string]$HostInstance = "pid:$PID"
 )
 
-if (-not $AgentExe) { $AgentExe = Join-Path $Node 'bin\openafp-agent.exe' }
+if (-not $AgentExe) {
+    $AgentExe = Join-Path (Join-Path $Node 'bin') 'openafp-agent'
+    if ($env:OS -eq 'Windows_NT') { $AgentExe += '.exe' }
+}
 
 # Send-Doorbell puts $Text into the session as it is: $true when it went in.
 function Send-Doorbell([string]$Text) {
@@ -1624,7 +1627,7 @@ whatever it stands for.
 | --- | --- | --- |
 | `task.offered` | A task is offered to this agent's session (an offer already decided in openafp-handoff is not reported) | A task offer, `kind: "task"` |
 | `task.progress` | A task this agent sent reported progress (a newer note of a task closes its older unread one) | A progress note, `kind: "progress"`, capability `openafp/task-progress` |
-| `task.approval_requested` | A task waits for the approval of the node's owner, and this agent is one of the approvers | An approval notice, capability `openafp/task-approval` |
+| `task.approval_requested` | A task waits for the approval of the node's owner, and this agent is told: as one of the approvers, or as the default agent of a node that names none (to tell its user) | An approval notice, capability `openafp/task-approval` |
 | `task.ended` | A task this agent sent ended: completed, failed, cancelled, expired or declined | A result notice, `kind: "result"`, capability `system/runtime_result`; `reason_code` is the ending's reason code (absent in a notice an earlier release stored) |
 | `task.start_failed` | A task sent to this agent could not start on this node; its sender was told only the code | A start-failure notice, capability `openafp/task-start-failed`; `reason_code` is the code (such as `handoff_unavailable`). `openafp status --check` on this node says why and how to fix it |
 
