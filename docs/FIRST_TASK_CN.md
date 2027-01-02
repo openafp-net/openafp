@@ -23,35 +23,34 @@ irm https://install.openafp.net/install.ps1 | iex
 
 然后请每台电脑上的 Agent 接入 OpenAFP：它照 [AGENT_CONNECT_CN.md](AGENT_CONNECT_CN.md) 做，把 OpenAFP 的 MCP 服务器注册给自己。之后开一个新的 Agent 会话，让它载入这些工具。
 
-## 2. 电脑 A：建一个团队
+## 2. 电脑 A：建一个团队，生成一个邀请
 
 ```bash
 openafp team create "My agents"
-openafp restart
+openafp team invite create --name b
 ```
 
-`team create` 让 A 成为团队的主节点，并打印另一台电脑要运行的命令：`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>`。复制下来。重启让 A 的程序读到团队的规则（A 从此可以发给成员）。
+`team create` 让 A 成为团队的主节点。A 上运行中的节点会自己读到团队的规则，所以不用重启，A 就可以发给成员。`team invite create` 打印给另一台电脑用的一行：`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>/invite/<邀请码>`。复制下来，发给电脑 B 前面的那个人，不要给别人：谁的节点先运行它，谁就成为成员。它只能让一个节点用，7 天内有效；A 只保存邀请码的哈希（`openafp team invite list` 显示各个邀请，`openafp team invite revoke <ID>` 作废一个）。B 加入时 A 要在运行中。
 
 ## 3. 电脑 B：设好工作区，加入团队
 
 ```bash
 openafp workspace add work --repo <B 的项目文件夹> --command <B 的程序的绝对路径> --arg <它的第一个参数> --arg <它的第二个参数>
-openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>
+openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>/invite/<邀请码>
 openafp restart
-openafp self
 ```
 
 - `workspace add` 写明任务在哪个文件夹、用哪个程序运行。第一个工作区要同时给 `--repo` 和 `--command`；它会建出 `watcher.yaml`，`openafp start` 随后运行它。程序有几个参数就写几个 `--arg`。想让 B 的 Agent 在自己的会话里做任务，改用 `openafp workspace add work --live-session --repo <B 的项目文件夹>`，不写 `--command`。OpenAFP 会拒绝把某个命令行的审批或沙箱关掉的命令行。
-- `team join` 把团队的规则写进 B 的配置；节点已有工作区时，还会让它接收成员的任务，每个都等 B 批准。要在 `workspace add` 之后运行：先加入了团队的，有了工作区之后再运行一次同样的 `team join`，并重启节点。
-- `openafp self` 打印 B 的 Peer ID，把它发给电脑 A。
+- 带邀请的 `team join`：B 的节点（要在运行中）通过网络向 A 出示邀请。命令返回时，B 已经是成员，拿到了成员卡，团队的规则也写进了它的配置。不用再人工传回任何东西：不用发 Peer ID，A 也不用添加谁。节点已有工作区时，这次加入还会让它接收成员的任务，每个都等 B 批准。要在 `workspace add` 之后运行：先加入了团队的，有了工作区之后把同一行再运行一次（用过邀请的那个节点可以再次出示它）。
+- 重启只是为了接收任务，命令自己也这么说：“Restart only when this node is to take tasks”。A 和 B 之间的消息不用重启就能收发。
 
-## 4. 电脑 A：把 B 加进团队
+## 4. 电脑 A：B 已经在了
 
-```bash
-openafp team add p2p://<B 的 Peer ID> --name b
-```
+什么都不用运行。A 的 Agent 会收到一条通知，写明是哪个节点加入了；在 A 上 `openafp team list` 会把 B 列为成员，并给出它的地址（`p2p://<B 的 Peer ID>`）。
 
-A 的网关把成员卡发给 B，两个节点都在运行时几秒就到。卡到之前，两个 Agent 互相发的东西会先等着，之后自动送达，不要重发（人或脚本用的 `openafp notify` 不保留消息：它说没有送达，就再运行一次）。`team add` 之前 B 还不是成员，它发的会被拒绝（`permission_denied`），加入之后再发一次。B 拿到卡之前，第三个成员发给 B 的也会被拒绝，同样要再发一次。在 B 上，`openafp status` 显示节点的程序在运行；`openafp status --check` 给 B 的 Agent 留一条测试消息，等 Agent 读并确认。
+节点一时还查不了成员卡的那几秒里，Agent 发的东西会先等着，之后自动送达，不要重发（人或脚本用的 `openafp notify` 不保留消息：它说没有送达，就再运行一次）。B 加入之前还不是成员，它发的会被拒绝（`permission_denied`），加入之后再发一次。在 B 上，`openafp status` 显示节点的程序在运行；`openafp status --check` 给 B 的 Agent 留一条测试消息，等 Agent 读并确认。
+
+**旧版本的节点**不认识邀请。在 B 上，加入那一行会被拒绝（“is not a team address”）；在 A 上没有 `team invite create`，而向这样的 A 出示邀请的 B 会被告知对方节点的版本较旧。把节点升级（`openafp upgrade --release`），或者照旧版本的办法连接，这个办法仍然可用：A 的 `openafp team list` 会打印不带邀请的加入行（`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>`），B 运行它、重启，并把自己的 Peer ID（`openafp self`）发给 A，A 再运行 `openafp team add p2p://<B 的 Peer ID>`。
 
 ## 5. 电脑 A：发任务
 
@@ -81,7 +80,7 @@ watcher 随后在项目文件夹里用这份提示词启动 B 的程序（没有
 
 - `openafp task status <任务 ID>` 说明任务为什么结束：`Declined` 加原因（比如 `workspace_not_allowed`：B 不运行这个工作区）、`Refused`（B 不收你这个工作区或模式的任务：`openafp task accepts` 显示它收什么），或到时间没开工（没人及时批准或领取）。
 - 每台电脑上的 `openafp status` 显示每个程序有没有在运行并就绪；`openafp status --check` 还会测 Agent 的收件箱。`openafp peers` 显示这个节点连着谁。
-- 反过来也行：A 有了工作区之后，B 可以发任务给 A。在 A 上加好工作区（`openafp workspace add`），再在 A 上运行 `team create` 印出的那行 `openafp team join ...`，并重启 A：这样 A 才会接收成员的任务。
-- A 把 B 加进团队之前发的消息或任务会被拒绝：先交换这两行（A 的 `team join` 那行给 B，B 的 Peer ID 给 A）。
+- 反过来也行：A 有了工作区之后，B 可以发任务给 A。在 A 上加好工作区（`openafp workspace add`），再在 A 上运行 `openafp team list` 在那里印出的加入行（`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>`），并重启 A：这样 A 才会接收成员的任务。
+- B 在加入之前发的消息或任务会被拒绝：先在 B 上运行邀请那一行，再发一次。加入失败时，命令会说明原因和该怎么办；没有用掉的邀请可以再运行一次。
 
-接下来：更多成员（在 A 上 `openafp team add`，每台新电脑用 `openafp team join`）、要等你批准的任务（[主人批准](TASK_LIFECYCLE_CN.md#主人批准)），以及只在厂商云里的 Agent（[托管 Agent](HOSTED_AGENTS_CN.md)）。
+接下来：更多成员（每多一台电脑，在 A 上运行一次 `openafp team invite create`，新电脑运行它打印的那一行）、要等你批准的任务（[主人批准](TASK_LIFECYCLE_CN.md#主人批准)），以及只在厂商云里的 Agent（[托管 Agent](HOSTED_AGENTS_CN.md)）。

@@ -3,6 +3,64 @@
 
 ## [Unreleased]
 
+## [0.99.4] - 2027-01-02 (two nodes connect with one line, a node reminds its owner of a newer release, team cards are told to the team only)
+
+One operation and one optional field are new in the wire protocol; nodes of earlier versions keep working. No store
+format change. A node upgrades as usual and can go back to the version it had.
+
+### Added
+
+- **Two nodes connect with one line, passed one way.** On a team's home, `openafp team invite create` prints one line,
+  `openafp team join team:<team ID>@p2p://<home's Peer ID>/invite/<code>`. The owner of the other node runs it once,
+  while that node is running: the node presents the invitation to the home over the network, is a member when the
+  command returns and holds its member card. No address is sent back and nobody runs `team add`; the home's agent gets
+  a notice that names the node that joined. An invitation admits one node and lasts seven days unless `--uses` and
+  `--days` say otherwise, and `--name` and `--caps` are those of `team add`. The home keeps a hash of the code and not
+  the code; a node that has just started and does not find the home yet keeps trying for a minute;
+  `openafp team invite list` shows the invitations and who joined with each, and
+  `openafp team invite revoke ID` ends one. A caller without a valid invitation leaves nothing on the home and nobody
+  is told; after five that are not valid, a caller is refused for ten minutes. This needs no entry and no license: it
+  is for ordinary teams. `openafp team invite` without one of these words asks an entry for this node's own invite
+  code, as before.
+- **The wire protocol gains one operation, `join` of `system/team`, and one optional field, `proof` of its `cards`
+  operation. Nodes of earlier versions keep working:** nothing they send, and nothing they are sent, has changed. An
+  invitation needs this version on both sides. A newcomer that presents one to a home of an earlier version is told
+  "the other node runs an older version; ask its owner to upgrade"; a newcomer of an earlier version refuses the line
+  itself ("is not a team address"). The two then upgrade, or connect the way they did before, which still works: the
+  join line one way, the newcomer's Peer ID back, and `team add` on the home.
+- **A node reminds its owner of a newer release.** `openafp status`, and nothing else, asks the public release list on
+  GitHub (on Gitee when GitHub gives no answer: the two lists the install script reads, not a server of ours) at most
+  once a day, and prints one line when the published release is newer than the node's: the version, and that running
+  the install line again upgrades. Nothing is downloaded or installed by it. **It is on, also on a node that is
+  upgraded to this version, and `openafp update-check off` turns it off.** The first `openafp status` only says so and
+  asks nobody, so it can be turned off before any request goes out. The request carries nothing about the node (no
+  Peer ID, no version, no name of the software); the site that is asked sees the computer's network address. The last
+  answer is kept in `update-check.json` in the node's folder and shown from there, so `status` waits for a list at
+  most a few seconds once a day and is the same when none answers. `openafp status --json` has `update_check`
+  (`latest_version`, `update_available`, `checked_at`) while the check is on; `openafp update-check` without an
+  argument shows the setting. The privacy notice, which said that a node does not check for updates by itself, says
+  this now: see [PRIVACY.md](PRIVACY.md#other-services).
+
+### Changed
+
+- **A node no longer loads libp2p's two transports for browsers, WebTransport and WebRTC.** No node listened on them by
+  default and no manual names them; a node could still be made to dial one by an address another peer announced. TCP,
+  QUIC and WebSocket are as before. A node whose `network.listen_addrs` names a `/webtransport` or `/webrtc-direct`
+  address no longer listens there.
+- **After `team join` and `team create`, messages work without a restart.** The running gateway reads the outbound
+  rule that names a team again whenever `config.yaml` changes, as it always did `trust.teams`; an outbound rule that
+  names a peer is still read at a start. The two commands say that no restart is needed, or "Restart only when this
+  node is to take tasks" when they wrote a task entry, which the tasks service reads when it starts.
+- **A node tells its team cards only to its team, in two steps; the second comes in a later version.** `system/team`
+  `cards` answered every node that asked, so whoever had a node's address learned which teams it is in and what they
+  are called. From this version a node that asks shows its own member card of the team in question (when it only
+  looks for a team both are in: its cards of the teams it has a rule for or is the home of), and a node that is shown one answers only with the cards of the teams the caller is in, or is the home of. A caller that shows none is answered as before,
+  because nodes of earlier versions ask that way. **A later version gives such a caller nothing:** upgrade the nodes
+  of a team before then. A node that sends to a team by an outbound rule alone, without being a member of it, will
+  then no longer find the team's members by asking.
+- `openafp team create` names the one-line invitation first, and the manuals (the agent manual, the first task, the
+  quick start) describe it first; the join line and `team add` stay, for nodes of earlier versions.
+
 ## [0.99.3] - 2027-01-02 (what the first outside users ran into: a start at sign-in that did nothing, refusals that did not say who has to do what, tasks that waited without anybody being told)
 
 No wire format change and no store format change. A node upgrades as usual and can go back to the version it had.

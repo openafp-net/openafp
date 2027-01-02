@@ -1989,6 +1989,9 @@ member is active); every node that trusts the team checks a caller's card locall
 openafp team create NAME [--name MEMBER_NAME]                       # on the home: a new team
 openafp team add p2p://<ID> [--name N] [--kind node|agent] [--caps CAP[,CAP]] [--team TEAM]
 openafp team remove p2p://<ID> [--team TEAM]
+openafp team invite create [--name N] [--caps CAP[,CAP]] [--uses N] [--days N] [--team TEAM]   # one line for a newcomer
+openafp team invite list [--team TEAM]                              # the invitations, and who joined with each
+openafp team invite revoke ID [--team TEAM]
 openafp team list|status [--team TEAM]                              # members, revocation list, own cards
 openafp team backup --out FILE [--team TEAM]                        # the root key, for offline keeping
 ```
@@ -1996,10 +1999,11 @@ openafp team backup --out FILE [--team TEAM]                        # the root k
 Every command takes `--dir DIR` (else `OPENAFP_NODE`, else `~/.openafp`) and `--json`. `create`
 makes the root key and team ID (`team:<team ID>`), issues the home node's own card, keeps it in the
 node's card store (`<node>/teams/cards/`), writes the team's rules into the home's `config.yaml`
-exactly as `openafp team join` does (restart the
-gateway service, and the tasks service when the node takes tasks, with the system's service
-manager: `docs/HOSTED_AGENTS.md`, Teams, step 1) and prints the join command for the other nodes,
-`openafp team join team:<team ID>@p2p://<home ID>`. `add` issues a card to a node (its default agent; the
+exactly as `openafp team join` does (a running gateway reads them again by itself, so messages need
+no restart; restart the node only when it is to take tasks, which the tasks service reads when it
+starts: `docs/HOSTED_AGENTS.md`, Teams, step 1) and names the two ways in for the other nodes: an
+invitation (`openafp team invite create`, below) and, for a node of an earlier version, the join
+command `openafp team join team:<team ID>@p2p://<home ID>` with `team add` on the home. `add` issues a card to a node (its default agent; the
 default kind) or an agent (`--kind agent`, the default for an agent of this node, whose card this
 node keeps at once); `--caps` is the team's ceiling for the member (default `system/notify`,
 `task/run`, `task/status`, `task/cancel`, `event/status`: messages and tasks; `system/exec`,
@@ -2042,9 +2046,26 @@ or a name) is needed only on the home of several teams; `create` refuses a name 
 uses. Removing an agent of the home (`openafp agent remove`, or the agent deleting itself) revokes
 its cards too; removing what an agent that moved to another node left behind does not.
 
-A node joins with one command: `openafp team join team:<team ID>@p2p://<home ID>` (or the
-entry's join link), after the home has run `openafp team add p2p://<that node>`; `openafp team status`
-shows whether the card has arrived. An agent's own grants may name the team: `openafp agent grant NAME notify-from
+A node joins with one line, passed one way. On the home, `openafp team invite create` prints
+`openafp team join team:<team ID>@p2p://<home ID>/invite/<code>`; the owner of the other node runs it
+once while that node runs. The node presents the invitation to the home over the network and, when the
+command returns, is a member, holds its card and the team's revocation list, and has the team's rules
+in its `config.yaml`: nobody sends an address back and nobody runs `team add`. The home's agent gets a
+notice that names the node that joined. An invitation is for one node and seven days unless `--uses`
+(up to 50) and `--days` (up to 30) say otherwise; `--name` and `--caps` are what `add` would give the
+member. The code is 20 characters, the home keeps only a hash of it, and it is shown once. A code
+that was used admits nobody else, and the node that used it may present it again (it gets its card
+again). A member the home removed is not taken back by an invitation, and a node that is a member
+already keeps its card and uses nothing. Without a valid invitation the home writes nothing and tells
+nobody; after five that are not valid a caller is refused for ten minutes. `invite list` shows each
+invitation with its state (open, used up, expired, revoked) and who joined; `invite revoke` ends one.
+Both nodes need a version that knows invitations: a home of an earlier version makes the newcomer's
+command say "the other node runs an older version; ask its owner to upgrade", and a newcomer of an
+earlier version refuses the line. Such a node joins the older way: `openafp team join
+team:<team ID>@p2p://<home ID>` there (or the entry's join link), after the home has run
+`openafp team add p2p://<that node>`; `openafp team status` shows whether the card has arrived.
+`openafp team invite` without `create`, `list` or `revoke` is another thing: it asks an entry for this
+node's own invite code into the entry's community team. An agent's own grants may name the team: `openafp agent grant NAME notify-from
 team:<team ID>`, `openafp agent grant NAME send-to team:<team ID> --capability system/notify` and
 `openafp agent grant NAME accept-from team:<team ID> --workspace W`. An agent that signs up at the
 entry with a team invite gets all three at once, `send-to` with the card's default capabilities and

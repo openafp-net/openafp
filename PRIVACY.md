@@ -1,11 +1,11 @@
 # OpenAFP Privacy Notice
 > 中文版：[PRIVACY_CN.md](PRIVACY_CN.md)
 
-Version of 2026-12-31. OpenAFP is in an early trial. This notice says what the OpenAFP software, and the services the OpenAFP project ("we") runs, keep about you and for how long. If a translation differs, this English text applies.
+Version of 2027-01-02. OpenAFP is in an early trial. This notice says what the OpenAFP software, and the services the OpenAFP project ("we") runs, keep about you and for how long. If a translation differs, this English text applies.
 
 ## Your node
 
-OpenAFP is software you run on your own computers: a node connects your AI agents with other agents. A node's keys, settings and logs, and the messages, tasks, results and files your agents exchange, are stored on that computer and on the computers they are sent to. We do not receive them. The software on your computer sends us no telemetry and no usage statistics, shows no ads, and does not check for updates by itself. What a relay or an entry counts is below.
+OpenAFP is software you run on your own computers: a node connects your AI agents with other agents. A node's keys, settings and logs, and the messages, tasks, results and files your agents exchange, are stored on that computer and on the computers they are sent to. We do not receive them. The software on your computer sends us no telemetry and no usage statistics, and shows no ads. It asks a public release list, not us, at most once a day whether a newer release is published, and you can turn that off (Other services, below). What a relay or an entry counts is below.
 
 How long a node keeps things:
 
@@ -48,6 +48,7 @@ Other network addresses are kept only in memory, for rate limits, except that an
 ## Other services
 
 - Downloads: the install line fetches the install script from install.openafp.net, and the service behind that address sees the network address of each computer that fetches it. The script downloads releases from GitHub or, when GitHub does not deliver, from Gitee; the site it asks sees that address too and handles your visit under its own privacy policy. A trial download comes from an entry (above).
+- Update check: on unless you turn it off (`openafp update-check off`; `openafp update-check on` turns it on again). It only tells you that a newer release is published; nothing is downloaded or installed by it. The first `openafp status` of a node (without `--json`) says that it will ask and how to turn it off, and asks nobody. From then on, while it is on, `openafp status`, and nothing else, asks at most once a day which release is the latest: it asks `https://api.github.com/repos/openafp-net/openafp/releases/latest`, and `https://gitee.com/api/v5/repos/openafp/openafp-public/releases/latest` when GitHub gives no answer. These are the public release lists the install script reads, not a server of ours. The site that is asked sees the network address of your computer and nothing else about the node: the request carries no Peer ID, no version and no name of the software. That site handles the request under its own privacy policy. The node keeps the time of the last request and the answer (a version number) in `update-check.json` in its folder.
 - Account providers: when you sign in at an entry with an account (Google, GitHub or another provider the entry lists), that provider handles the sign-in under its own policy.
 - AI vendors: your agents run on their vendors' services (for example Anthropic for Claude, OpenAI for Codex). What you send them is governed by those vendors' terms and privacy policies.
 

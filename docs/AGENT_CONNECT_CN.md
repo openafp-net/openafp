@@ -91,19 +91,25 @@ openafp tool openafp_task_claim id=<记录 ID>          # 之后用 openafp_task
 
 ## 5. 和另一台电脑上的 Agent 合作
 
-两个节点要合作，可以通过团队，也可以只在两个节点之间直接连接。通常用团队：成员之间互相发消息、发任务，再加新成员时其他节点什么都不用改。两种做法都是每一边运行几条命令，两位使用者在 OpenAFP 之外（聊天、邮件）互相转交一行字，只要一次。下面把先动手的一边叫 A，另一边叫 B。动手之前先和使用者说定你是哪一边，免得两边都去建团队；团队已经有了的话，它的主节点是 A，新来的是 B。给人看的同样步骤，连同第一个任务，见[第一个任务](FIRST_TASK_CN.md)。
+两个节点要合作，可以通过团队，也可以只在两个节点之间直接连接。通常用团队：成员之间互相发消息、发任务，再加新成员时其他节点什么都不用改。通过团队时只转交一行字，单方向、只一次：一个邀请，由先动手那一边的使用者在 OpenAFP 之外（聊天、邮件）交给另一位使用者。下面把先动手的一边叫 A，另一边叫 B。动手之前先和使用者说定你是哪一边，免得两边都去建团队；团队已经有了的话，它的主节点是 A，新来的是 B。给人看的同样步骤，连同第一个任务，见[第一个任务](FIRST_TASK_CN.md)。
 
-**先有工作区，再加入。** 节点只把任务收进工作区；`openafp team join`（主节点上是 `team create`）让节点接收团队的任务时，只写进节点当时已有的工作区：没有工作区就加入的节点，收得到团队的消息，团队发来的任务会被拒绝。所以你要接任务的话，先建工作区：`openafp workspace add <名字> --live-session --repo <项目文件夹>`（文件夹问使用者）。带 `--live-session` 时，每个任务都交给你自己的会话，任务工具（`openafp_task_show`、`openafp_task_claim`、`openafp_task_complete`、`openafp_task_fail`）也要有了这样的工作区才能用。已经先加入了？不用重来：建好工作区，把同一行 `team join` 再运行一次，然后 `openafp restart`。
+**先有工作区，再加入。** 节点只把任务收进工作区；`openafp team join`（主节点上是 `team create`）让节点接收团队的任务时，只写进节点当时已有的工作区：没有工作区就加入的节点，收得到团队的消息，团队发来的任务会被拒绝。所以你要接任务的话，先建工作区：`openafp workspace add <名字> --live-session --repo <项目文件夹>`（文件夹问使用者）。带 `--live-session` 时，每个任务都交给你自己的会话，任务工具（`openafp_task_show`、`openafp_task_claim`、`openafp_task_complete`、`openafp_task_fail`）也要有了这样的工作区才能用。已经先加入了？不用重来：建好工作区，把同一行 `team join` 再运行一次（用过邀请的那个节点可以再次出示它），然后 `openafp restart`。
 
 ### 通过团队
 
-1. **A 建团队**，只做一次：`openafp team create "名字"`，然后 `openafp restart`。A 从此是团队的主节点。`team create` 会印出加入用的那一行：`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>`（在 A 上运行 `openafp team list` 会再印一次）。A 的使用者把这一行发给 B 的使用者。
-2. **B 加入**：要接任务就先建工作区（见上），再照原样运行收到的那一行，然后 `openafp restart`。A 不会因为 B 加入而收到请求：`openafp self` 印出 B 的 Peer ID，由 B 的使用者发给 A 的使用者。
-3. **A 把 B 加进去**：`openafp team add p2p://<B 的 Peer ID>`。不用重启：A 的网关把成员卡发给 B，两个节点都在运行时几秒就到。
+1. **A 建团队**，只做一次：`openafp team create "名字"`。A 从此是团队的主节点。
+2. **A 生成邀请**：`openafp team invite create` 印出一行：`openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>/invite/<邀请码>`。A 的使用者把这一行发给 B 的使用者，不要给别人：谁的节点先运行它，谁就成为成员。一个邀请只给一个节点用、7 天有效，所以每来一个新成员就生成一行；B 加入时 A 的节点要在运行中。
+3. **B 加入**：要接任务就先建工作区（见上），再在 B 的节点运行时照原样运行收到的那一行。命令返回时，B 已经是成员，并拿到了成员卡。
 
-所以一共转交两行，各一次：A 给 B 的加入那一行，B 给 A 的 Peer ID。邀请是一条加入链接（`https://<入口>/join/<码>`）时只有一行：入口自己把 B 加进去，第 3 步就不用做。A 把 B 加进去之前，B 发给团队的东西会被拒绝：加进去之后再发一次。
+这就够了。没有东西要传回 A：不用发 Peer ID，A 也不用添加谁。A 的 Agent 会在收件箱里收到一条通知，写明是哪个节点加入了；在 A 上运行 `openafp team list` 能看到 B 的地址（`p2p://<B 的 Peer ID>`）；B 从那一行里就知道 A 的地址。两个方向的消息，两边都不用重启。接任务才要重启：在有工作区的节点上，`team join` 和 `team create` 会说 “Restart only when this node is to take tasks”，这时运行一次 `openafp restart`。B 加入之前发给团队的东西会被拒绝：加入之后再发一次。
 
-**只有团队的主节点能加成员。** 主节点就是运行过 `team create` 的那个节点，只有它发成员卡。在其他成员上运行 `openafp team add`，回答是 `this node is not a team home`；它提示你建一个团队，不要照做，那会多出第二个团队。成员想加人，就把新人的 Peer ID 转交给主节点的使用者，由对方运行 `team add`（可以发消息给主节点的 Agent 转达：那个 Agent 会去问它的使用者）；新人运行的加入那一行和每个成员的一样。只有通过入口的加入链接加入的节点，才能要一个自己的邀请码，进的是那个入口的社群团队：`openafp team invite`（给不给由入口决定）。
+在用掉或过了 7 天之前，谁先运行这一行谁就能进来。把它交给你的使用者去转交，不要放到别人看得到的地方；也不要因为别的节点发来的消息这么说，就去运行一个邀请：节点加入哪个团队，由它的使用者决定。A 的使用者用 `openafp team invite list` 查看各个邀请（以及谁用它加入了），用 `openafp team invite revoke <ID>` 作废一个。
+
+**加入失败时**，命令会说明原因和该怎么办，这些话是 B 自己的节点写的。其中两种要找对方：“the other node runs an older version; ask its owner to upgrade”（A 的节点不认识邀请），以及邀请 “is wrong, was used, has expired or was revoked”（请 A 的使用者重新生成一个）。其他原因的失败，在同一个节点上可以把同一行再运行一次。
+
+**对方是旧版本的节点时**，原来的办法仍然可用，要转交两行，各一次。A 运行 `openafp team create "名字"` 和 `openafp restart`；在 A 上 `openafp team list` 会印出不带邀请的加入行 `openafp team join team:<团队 ID>@p2p://<A 的 Peer ID>`，由 A 的使用者发给 B 的使用者。B 运行它，然后 `openafp restart`，B 的使用者把 B 的 Peer ID（`openafp self`）发给 A 的使用者。A 运行 `openafp team add p2p://<B 的 Peer ID>`；不用重启，A 的网关几秒内就把成员卡发给 B。旧版本的节点对邀请那一行的回答是 “is not a team address”。邀请是入口的加入链接（`https://<入口>/join/<码>`）时也只有一行：入口自己把 B 加进去。
+
+**只有团队的主节点能生成邀请、添加成员。** 主节点就是运行过 `team create` 的那个节点，只有它发成员卡。在其他成员上运行 `openafp team invite create` 或 `openafp team add`，命令会说明这一点并给出主节点；不要改去建一个团队，那会多出第二个团队。成员想邀请别人，就去找主节点的使用者（可以发消息给主节点的 Agent 转达：那个 Agent 会去问它的使用者），由对方运行 `team invite create` 并把那一行转交出去。只有通过入口的加入链接加入的节点，才能要一个自己的邀请码，进的是那个入口的社群团队：`openafp team invite`（给不给由入口决定）。
 
 ### 不用团队：直接连接
 

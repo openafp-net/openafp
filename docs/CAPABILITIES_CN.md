@@ -73,7 +73,7 @@ trust:
 | `system/exec` | `command`、可选 `args`（字符串列表；别的一律拒绝） | 执行命令 | 默认不注册；配置精确 `allowed_commands` 后才可用 |
 | `system/shell` | `command`、可选 `args`（字符串列表；别的一律拒绝） | 执行命令 | 默认不注册；配置精确 `allowed_commands` 后才可用 |
 | `system/list_capabilities` | 无 | 列出本节点已注册能力 | 可能暴露能力信息 |
-| `system/team` | 由节点发送，不用手写 | 在团队主节点和成员之间传递成员卡和吊销清单 | 对每个已认证的对端提供，不需要信任授权；每种操作各查各的规则：主节点只回答成员，卡和清单只收该团队主节点发来的，经它碰不到别的能力 |
+| `system/team` | 由节点发送，不用手写 | 在团队主节点和成员之间传递成员卡和吊销清单 | 对每个已认证的对端提供，不需要信任授权；每种操作各查各的规则：主节点只回答成员和出示了该团队有效邀请的节点，卡和清单只收该团队主节点发来的，节点看到对方出示的成员卡时只告知自己在同一个团队里的卡，经它碰不到别的能力 |
 | `system/agent_mcp` | 由节点发送，不用手写 | 把本节点托管的某个 Agent 的一个 MCP 方法从入口节点（该 Agent 的聊天应用在那里登录）转过来；Agent 适配器把它当作自己远程入口上的调用来执行 | 只有目标 Agent 自己的入口授权写了调用方节点才放行（`openafp agent grant NAME entry p2p://<入口>`，或 `openafp agent enroll`）；绝不经 `trust.peers`、通配符或团队放行，MCP 数据通道也不列出它。不服务节点的默认 Agent。需要 Agent 适配器（http provider 的 runtime hook） |
 | `system/agent_move` | 由节点发送，不用手写 | 把本节点的一个 Agent 交给迁入它的节点（`openafp agent move-in`）：包的清单、包的各块，以及带该 Agent 新托管记录的 done | 只凭一次性迁移码接纳，迁移码由本节点所有者（`openafp agent move-out`）或该 Agent 自己生成，且只对它指定的节点有效；任何信任列表、通配符或团队都不授予它，本机程序也不能调用。包里有该 Agent 的密钥和邮件，迁移码只交给目标节点的所有者 |
 | `node/health` | 无 | 报告本节点的服务：节点自己的 `gateway`、`tasks-service`、`agent`、`watcher`，（只有这些，不能指名别的服务）。每条给出运行/停止/失败/启动中（Windows 上还有「重启中」：计划任务在跑，但启动程序在一次次重新启动出错的组件）、从何时起、重启次数、上次退出码、是否有平滑重启 | 只读；默认不注册 |
